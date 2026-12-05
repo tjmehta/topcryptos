@@ -155,3 +155,11 @@ test('fallback-provider identity cannot inherit CMC evidence or attribution', as
   expect(container.textContent).toContain('Saved market quotes')
   expect(container.textContent).not.toContain('CoinMarketCap ·')
 })
+
+test('a Watching pin reports itself as the Outlook source', async () => {
+  const p = props()
+  await act(async () => root.render(<CoinOutlook {...p} selectedId={null} />))
+  const pin = container.querySelector<HTMLButtonElement>('[aria-label="Watched coins"] button')!
+  await act(async () => pin.click())
+  expect(p.onSelect).toHaveBeenCalledWith('1', 'watch')
+})

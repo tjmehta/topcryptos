@@ -28,7 +28,7 @@ type Props = {
   rankings: RankingsResponse
   highlightedIds: Set<string>
   selectedId: string | null
-  onSelect: (id: string) => void
+  onSelect: (id: string, source: 'radar' | 'watch') => void
   onClose: () => void
   restoreFocus: () => void
   mode: 'daily' | 'hourly'
@@ -372,7 +372,7 @@ export function CoinOutlook(props: Props) {
               key={crossing.crypto.id}
               variant="outline"
               className="min-h-11 gap-2 text-xs"
-              onClick={() => props.onSelect(crossing.crypto.id)}
+              onClick={() => props.onSelect(crossing.crypto.id, 'radar')}
               aria-label={`View outlook for ${crossing.crypto.name}`}
             >
               <span className="font-medium">{crossing.crypto.symbol}</span>
@@ -395,7 +395,7 @@ export function CoinOutlook(props: Props) {
               key={c.id}
               variant={c.id === coin?.id ? 'secondary' : 'outline'}
               className="min-h-11 gap-2 rounded-full text-xs"
-              onClick={() => props.onSelect(c.id)}
+              onClick={() => props.onSelect(c.id, 'watch')}
               aria-label={`View outlook for ${c.name}`}
               aria-pressed={c.id === coin?.id}
             >

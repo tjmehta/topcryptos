@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { OhlcScreen } from '@/modules/ohlcScreen'
 import { canonicalUrl } from '@/modules/site'
+import { track } from '@/modules/analytics'
 import { BreakoutsSummary } from '@/components/PageSummary'
 import type { BreakoutSummary } from '@/modules/rankingSummary'
 
@@ -53,6 +54,10 @@ export function BreakoutsView({ summary = null }: { summary?: BreakoutSummary | 
   }, [router.isReady, view, method, exchange, attempt])
 
   const change = (d: number, algo: string, selectedExchange = exchange) => {
+    // Each select changes one value; record the one the user chose.
+    if (selectedExchange !== exchange) track('select_exchange', { exchange: selectedExchange })
+    if (algo !== method) track('select_method', { algo })
+    if (d !== view) track('select_window', { interval: 'daily', value: d })
     activeRequest.current?.abort()
     setData(null)
     setError(null)

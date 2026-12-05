@@ -2,6 +2,7 @@ import { Check, Link2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { track } from '@/modules/analytics'
 
 /**
  * Copies the current URL — which carries the algorithm, window, filter, sort and
@@ -16,6 +17,7 @@ export function ShareButton({ title, text }: { title: string; text: string }) {
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const share = async () => {
+    track('share', { page: window.location.pathname })
     const url = window.location.href
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> }
     const canSheet =
