@@ -16,18 +16,39 @@ import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
+const TRIGGER_CLASS =
+  'min-h-11 max-w-[15rem] justify-between gap-1.5 rounded-full border-border/70 bg-secondary/50 px-3 text-sm font-normal'
+
 export function ExchangeFilter({
   exchanges,
   selected,
   onChange,
   disabled,
 }: {
-  exchanges: ExchangeSummary[]
+  /** `null` while the list is still loading, including in server HTML. */
+  exchanges: ExchangeSummary[] | null
   selected: string[]
   onChange: (ids: string[]) => void
   disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
+
+  // Until the request settles, including in server HTML, the control makes no
+  // claim about the list: crawlers read its label as page content.
+  if (exchanges === null) {
+    return (
+      <Button
+        variant="outline"
+        aria-label="Filter by exchange"
+        aria-busy
+        disabled
+        className={TRIGGER_CLASS}
+      >
+        <span aria-hidden className="h-3.5 w-24 animate-pulse rounded-full bg-accent" />
+      </Button>
+    )
+  }
+
   const selectedSet = new Set(selected)
 
   const toggle = (id: string) => {
@@ -62,7 +83,7 @@ export function ExchangeFilter({
               : `Filter by exchange: ${label}`
           }
           disabled={disabled || exchanges.length === 0}
-          className="min-h-11 max-w-[15rem] justify-between gap-1.5 rounded-full border-border/70 bg-secondary/50 px-3 text-sm font-normal"
+          className={TRIGGER_CLASS}
         >
           <span className="truncate">
             {exchanges.length === 0 ? 'Exchanges unavailable' : label}
