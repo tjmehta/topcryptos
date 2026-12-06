@@ -1,11 +1,13 @@
 /** @jest-environment jsdom */
 import { act } from 'react'
+import { renderToString } from 'react-dom/server'
 import { createRoot, type Root } from 'react-dom/client'
 import { RankingsView, parseAlgorithm, shareDescription } from '../RankingsView'
 import { processRankings } from '@/modules/processRankings'
 import { topCryptos } from '@/modules/topCryptos'
 import { RankingsTable } from '../RankingsTable'
 import { RankingsChart } from '../RankingsChart'
+import { ExchangeFilter } from '../ExchangeFilter'
 
 const mockRouter = {
   query: {} as Record<string, string | string[]>, pathname: '/', isReady: true,
@@ -25,7 +27,7 @@ jest.mock('../RankingsChart', () => ({ RankingsChart: jest.fn(() => null) }))
 jest.mock('../CoinOutlook', () => ({ CoinOutlook: () => null }))
 jest.mock('../CoinCard', () => ({ CoinCard: () => null }))
 jest.mock('../ShareButton', () => ({ ShareButton: () => null }))
-jest.mock('../ExchangeFilter', () => ({ ExchangeFilter: () => null }))
+jest.mock('../ExchangeFilter', () => ({ ExchangeFilter: jest.fn(() => null) }))
 jest.mock('../hooks/useMediaQuery', () => ({ useMediaQuery: () => true }))
 jest.mock('../ui/select', () => ({
   Select: ({ value, onValueChange, children }: any) => <select value={value} onChange={(e) => onValueChange(e.target.value)}>{children}</select>,
@@ -44,6 +46,7 @@ const result = (id = 'eligible', eligible = true): any => ({
 })
 const latestTable = () => jest.mocked(RankingsTable).mock.calls.at(-1)![0]
 const latestChart = () => jest.mocked(RankingsChart).mock.calls.at(-1)![0]
+const latestExchanges = () => jest.mocked(ExchangeFilter).mock.calls.at(-1)![0].exchanges
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, fetch: jest.fn().mockResolvedValue({ ok: false }) })
@@ -166,4 +169,38 @@ test('an open hourly page refreshes its data and stops polling on unmount', asyn
   } finally {
     jest.useRealTimers()
   }
+})
+
+
+test('server HTML makes no scoring or exchange-availability claim', () => {
+  const html = renderToString(<RankingsView mode="daily" />)
+  expect(html).not.toContain('Scoring…')
+  expect(html).toContain('aria-busy="true"')
+  expect(latestExchanges()).toBeNull()
+})
+
+test.each([
+  ['a non-OK response', () => Promise.resolve({ ok: false })],
+  ['a payload without exchanges', () => Promise.resolve({ ok: true, json: async () => ({}) })],
+  ['a network error', () => Promise.reject(new Error('offline'))],
+])('the exchange filter reports unavailability only after %s', async (_, response) => {
+  jest.mocked(globalThis.fetch).mockImplementation(response as any)
+  await render()
+  expect(latestExchanges()).toEqual([])
+})
+
+test('a loaded exchange map reaches the filter', async () => {
+  const exchanges = [{ id: 'kraken', name: 'Kraken', rank: 1 }]
+  jest.mocked(globalThis.fetch).mockResolvedValue({ ok: true, json: async () => ({ exchanges, exchangeIdsByCoinId: {} }) } as any)
+  await render()
+  expect(latestExchanges()).toEqual(exchanges)
+})
+
+test('the leader name can shrink and keeps its full text as a title', async () => {
+  await render()
+  const button = container.querySelector('button[title="eligible"]')!
+  // jsdom has no layout; the 320/390/430px widths are measured in a browser.
+  const classes = button.className.split(' ')
+  expect(classes).toContain('shrink')
+  expect(classes).not.toContain('shrink-0')
 })
