@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { percent, toneClass, trend } from '@/modules/format'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { CoinCard } from '@/components/CoinCard'
 import { CoinOutlook } from '@/components/CoinOutlook'
@@ -121,6 +121,8 @@ function parseSort(v: string | string[] | undefined): SortingState {
   return SORTABLE.has(id) ? [{ id, desc }] : []
 }
 
+const subscribeNever = () => () => {}
+
 function hiddenStorageKey(mode: RankingsMode) {
   return `topcryptos:hidden:${mode}`
 }
@@ -149,7 +151,8 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
   const [loadedRankings, setLoadedRankings] = useState<{ mode: RankingsMode; data: RankingsResponse } | null>(null)
   const rankings = loadedRankings?.mode === mode ? loadedRankings.data : null
   const [scored, setScored] = useState<{ key: string; input: RankingsResponse; data: CryptoScoreResults } | null>(null)
-  const [exchangeMap, setExchangeMap] = useState<null | ExchangeMap>(null)
+  // undefined while /api/exchanges is in flight (and in server HTML), null once it failed.
+  const [exchangeMap, setExchangeMap] = useState<undefined | null | ExchangeMap>(undefined)
 
   const [activeCryptoId, setActiveCryptoId] = useState<string | null>(null)
 
@@ -307,13 +310,13 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
 
   useEffect(() => {
     let cancelled = false
+    // The filter is additive: if the map is unavailable the page still works,
+    // and ExchangeFilter says so only once this request has actually failed.
+    const settle = (map: ExchangeMap | null) => !cancelled && setExchangeMap(map)
     fetch('/api/exchanges')
       .then((r) => (r.ok ? r.json() : null))
-      .then((map) => !cancelled && map?.exchanges && setExchangeMap(map))
-      .catch(() => {
-        // The filter is additive — if the map is unavailable the page still
-        // works, and ExchangeFilter disables itself on an empty list.
-      })
+      .then((map) => settle(map?.exchanges ? map : null))
+      .catch(() => settle(null))
     return () => {
       cancelled = true
     }
@@ -433,6 +436,8 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
       ? results.cryptosSortedByScore.length - visibleCryptos.length
       : 0
   const loading = results == null && error == null
+  // False in server HTML and the hydration render that must match it; true afterwards.
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false)
 
   const description = shareDescription(mode, amount, highlightedIds.size, selectedExchanges.length, algorithm)
 
@@ -540,7 +545,7 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
           </Select>
           <span className="text-muted-foreground">on</span>
           <ExchangeFilter
-            exchanges={exchangeMap?.exchanges ?? []}
+            exchanges={exchangeMap === undefined ? null : exchangeMap?.exchanges ?? []}
             selected={selectedExchanges}
             onChange={setSelectedExchanges}
           />
@@ -561,7 +566,9 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
             <span className="text-xs tracking-wide text-muted-foreground uppercase">
               Leader
             </span>
-            <Button variant="ghost" className="min-w-0 justify-start px-0 font-display text-2xl" onClick={() => openOutlook(leader.id, 'leader')} aria-label={`View outlook for ${leader.name}`}>
+            {/* `shrink` overrides the Button base's `shrink-0`; without it a long
+                name pushed the percentage past a phone's right edge. */}
+            <Button variant="ghost" className="min-w-0 shrink justify-start px-0 font-display text-2xl" title={leader.name} onClick={() => openOutlook(leader.id, 'leader')} aria-label={`View outlook for ${leader.name}`}>
               <span className="truncate">{leader.name}</span>
             </Button>
             <span
@@ -641,9 +648,13 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
 
           <section aria-label="Rankings" className="min-w-0">
             <div className="flex items-baseline justify-between gap-3 pb-2 text-xs text-muted-foreground">
-              <span>
+              <span aria-busy={loading || undefined}>
+                {/* Server HTML is read as page content, so it gets a placeholder
+                    bar rather than a claim that scoring is underway. */}
                 {loading
-                  ? 'Scoring…'
+                  ? hydrated
+                    ? 'Scoring…'
+                    : <span aria-hidden className="inline-block h-3 w-14 animate-pulse rounded-full bg-accent align-middle" />
                   : `${visibleCryptos.length} coin${visibleCryptos.length === 1 ? '' : 's'}`}
                 {filteredOut > 0 && ` · ${filteredOut} filtered out`}
               </span>
