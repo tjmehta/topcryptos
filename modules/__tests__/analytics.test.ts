@@ -22,8 +22,8 @@ afterEach(() => {
   else process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = original
 })
 
-test('with no measurement ID nothing is queued for Google', () => {
-  const analytics = load(undefined)
+test('an empty measurement ID turns analytics off: nothing is queued for Google', () => {
+  const analytics = load('')
   analytics.initAnalytics()
   analytics.track('select_method', { algo: 'momentum' })
   analytics.trackPageView()
@@ -46,6 +46,12 @@ test('with an ID, config is queued once before the first event', () => {
   ])
 })
 
+test('without an override the committed Topcryptos ID is used', () => {
+  const analytics = load(undefined)
+  analytics.initAnalytics()
+  expect(commands()).toContainEqual(['config', 'G-DCM5EVJM1G'])
+})
+
 test('page views carry the current location', () => {
   const analytics = load('G-TEST123')
   window.history.pushState({}, '', '/hourly?h=12')
@@ -56,7 +62,7 @@ test('page views carry the current location', () => {
 })
 
 test('outbound links are other http(s) origins only', () => {
-  const { outboundDomain } = load(undefined)
+  const { outboundDomain } = load('')
   const origin = 'https://topcryptos.io'
   expect(outboundDomain('https://coinmarketcap.com/currencies/bitcoin/', origin)).toBe('coinmarketcap.com')
   expect(outboundDomain('https://meownero.com', origin)).toBe('meownero.com')
