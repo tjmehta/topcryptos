@@ -197,6 +197,7 @@ Read at **module load time** via `env-var`, so a missing one throws on import:
   never reaches the browser bundle. Regeneration errors are rethrown so Next keeps the last good
   page; only the build degrades to `summary: null` (`modules/staticSummaryProps.ts`). Copy in
   `components/PageSummary.tsx` and `public/llms.txt` must stay true of the scorer and universe.
+- Analytics ([TJS-6978](/TJS/issues/TJS-6978)): GA4 property "Topcryptos" (`567502251`, OFFLN account `415409906`), measurement ID `G-DCM5EVJM1G` in `modules/site.ts`, overridable by `NEXT_PUBLIC_GA_MEASUREMENT_ID` (set it empty to send nothing); `page_view` on path changes only, plus `select_method`, `select_window`, `open_outlook` (`row`/`leader`/`watch`/`radar`), `star_coin`, `share`, `select_exchange` (Breakouts) and `outbound_click` via `modules/analytics.ts` `track()`, fired from user-action handlers only.
 - Search Console ownership (authority: TJ, 2026-10-31, [TJS-3256](/TJS/issues/TJS-3256)):
   the studio lead holds the property verification and submits the sitemap; growth records
   coverage in the portfolio coverage matrix; the Topcryptos studio lead reports the live

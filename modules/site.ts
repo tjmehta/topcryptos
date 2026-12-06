@@ -8,3 +8,12 @@ export const SITE_ORIGIN = 'https://topcryptos.io'
 export function canonicalUrl(path: string): string {
   return new URL(path, SITE_ORIGIN).toString()
 }
+
+// GA4 measurement ID for the "Topcryptos" property (567502251, web stream
+// 16486821295) in the OFFLN account. It is public (it ships in every page), so
+// the constant may be committed. NEXT_PUBLIC_GA_MEASUREMENT_ID overrides it at
+// build time; setting it to an empty string turns analytics off, so no tag
+// loads and nothing is sent to Google (modules/analytics.ts).
+const GA_MEASUREMENT_ID_DEFAULT = 'G-DCM5EVJM1G'
+export const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? GA_MEASUREMENT_ID_DEFAULT

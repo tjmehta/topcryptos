@@ -8,6 +8,7 @@ import { topCryptos } from '@/modules/topCryptos'
 import { RankingsTable } from '../RankingsTable'
 import { RankingsChart } from '../RankingsChart'
 import { ExchangeFilter } from '../ExchangeFilter'
+import { track } from '@/modules/analytics'
 
 const mockRouter = {
   query: {} as Record<string, string | string[]>, pathname: '/', isReady: true,
@@ -28,6 +29,7 @@ jest.mock('../CoinOutlook', () => ({ CoinOutlook: () => null }))
 jest.mock('../CoinCard', () => ({ CoinCard: () => null }))
 jest.mock('../ShareButton', () => ({ ShareButton: () => null }))
 jest.mock('../ExchangeFilter', () => ({ ExchangeFilter: jest.fn(() => null) }))
+jest.mock('@/modules/analytics', () => ({ track: jest.fn() }))
 jest.mock('../hooks/useMediaQuery', () => ({ useMediaQuery: () => true }))
 jest.mock('../ui/select', () => ({
   Select: ({ value, onValueChange, children }: any) => <select value={value} onChange={(e) => onValueChange(e.target.value)}>{children}</select>,
@@ -90,6 +92,34 @@ test('a deep link restores method, window, filters, sorting and highlights', asy
   expect(latestChart().points).toBe(7)
   expect(container.textContent).not.toContain('Experimental')
   expect(container.querySelector('a[href^="/hourly?"]')?.getAttribute('href')).toContain('algo=trend-quality')
+})
+
+test('analytics events come from user actions, not from restoring a shared link', async () => {
+  mockRouter.query = { algo: 'trend-quality', d: '7', hl: 'eligible' }
+  await render()
+  expect(track).not.toHaveBeenCalled()
+
+  const [methodSelect, windowSelect] = container.querySelectorAll('select')
+  await act(async () => {
+    methodSelect.value = 'momentum'
+    methodSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await act(async () => {
+    windowSelect.value = '14'
+    windowSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await act(async () => latestTable().onToggleHighlight('eligible'))
+  await act(async () => latestTable().onViewOutlook!('eligible'))
+  const leader = container.querySelector<HTMLButtonElement>('button[aria-label="View outlook for eligible"]')!
+  await act(async () => leader.click())
+
+  expect(jest.mocked(track).mock.calls).toEqual([
+    ['select_method', { algo: 'momentum' }],
+    ['select_window', { interval: 'daily', value: 14 }],
+    ['star_coin', { symbol: 'eligible', starred: false }],
+    ['open_outlook', { symbol: 'eligible', source: 'row' }],
+    ['open_outlook', { symbol: 'eligible', source: 'leader' }],
+  ])
 })
 
 test('method change preserves URL state, rescores and redraws without refetching', async () => {

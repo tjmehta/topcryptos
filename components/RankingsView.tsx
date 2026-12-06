@@ -36,6 +36,7 @@ import { selectCoinIdsOnExchanges } from '@/modules/exchangeMap'
 import { topCryptos } from '@/modules/topCryptos'
 import { getRankingWindow } from '@/modules/rankingWindow'
 import { canonicalUrl } from '@/modules/site'
+import { track } from '@/modules/analytics'
 import type { RankingsResponse } from '@/modules/uiTypes'
 import { useMediaQuery } from '@/components/hooks/useMediaQuery'
 
@@ -44,6 +45,8 @@ export const HOURLY_WINDOWS = [3, 6, 9, 12, 18, 24]
 export const DEFAULT_WINDOW = { daily: 10, hourly: 6 } as const
 
 export type RankingsMode = 'daily' | 'hourly'
+// Where an Outlook was opened from, for the open_outlook analytics event.
+type OutlookSource = 'row' | 'leader' | 'watch' | 'radar'
 
 export const ALGORITHMS = {
   classic: {
@@ -189,15 +192,22 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
     [router],
   )
 
+  // Analytics events fire from these user-action handlers, never from effects
+  // on URL state, so opening a shared link records no choices nobody made.
   const setAmount = useCallback(
-    (n: number) =>
+    (n: number) => {
+      track('select_window', { interval: mode, value: n })
       // A window change is a real "new view", so it earns a history entry;
       // stars and sorts use replace so Back still leaves the page.
-      setQuery({ [windowParam]: n === DEFAULT_WINDOW[mode] ? undefined : String(n) }, true),
+      setQuery({ [windowParam]: n === DEFAULT_WINDOW[mode] ? undefined : String(n) }, true)
+    },
     [setQuery, windowParam, mode],
   )
   const setAlgorithm = useCallback(
-    (value: RankingAlgorithm) => setQuery({ algo: value === 'classic' ? undefined : value }, true),
+    (value: RankingAlgorithm) => {
+      track('select_method', { algo: value })
+      setQuery({ algo: value === 'classic' ? undefined : value }, true)
+    },
     [setQuery],
   )
   const setSelectedExchanges = useCallback(
@@ -222,10 +232,16 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
   const results = scored?.key === scoreKey && scored.input === rankings ? scored.data : null
   const [outlookId, setOutlookId] = useState<string | null>(null)
   const outlookTrigger = useRef<HTMLElement | null>(null)
-  const openOutlook = useCallback((id: string) => {
+  const symbolOf = useCallback(
+    (id: string) => results?.cryptosSortedByScore.find((c) => c.id === id)?.symbol ?? id,
+    [results],
+  )
+  const openOutlook = useCallback((id: string, source: OutlookSource) => {
+    track('open_outlook', { symbol: symbolOf(id), source })
     outlookTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setOutlookId(id)
-  }, [])
+  }, [symbolOf])
+  const openRowOutlook = useCallback((id: string) => openOutlook(id, 'row'), [openOutlook])
   const restoreOutlookFocus = useCallback(() => {
     if (outlookTrigger.current?.isConnected) outlookTrigger.current.focus({ preventScroll: true })
   }, [])
@@ -395,8 +411,11 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
   }
 
   const toggleHighlight = useCallback(
-    (id: string) => setHighlightedIds(toggleIn(highlightedIds, id)),
-    [highlightedIds, setHighlightedIds],
+    (id: string) => {
+      track('star_coin', { symbol: symbolOf(id), starred: !highlightedIds.has(id) })
+      setHighlightedIds(toggleIn(highlightedIds, id))
+    },
+    [highlightedIds, setHighlightedIds, symbolOf],
   )
 
   const toggleHidden = useCallback(
@@ -549,7 +568,7 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
             </span>
             {/* `shrink` overrides the Button base's `shrink-0`; without it a long
                 name pushed the percentage past a phone's right edge. */}
-            <Button variant="ghost" className="min-w-0 shrink justify-start px-0 font-display text-2xl" title={leader.name} onClick={() => openOutlook(leader.id)} aria-label={`View outlook for ${leader.name}`}>
+            <Button variant="ghost" className="min-w-0 shrink justify-start px-0 font-display text-2xl" title={leader.name} onClick={() => openOutlook(leader.id, 'leader')} aria-label={`View outlook for ${leader.name}`}>
               <span className="truncate">{leader.name}</span>
             </Button>
             <span
@@ -690,7 +709,7 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
                 hiddenIds={hiddenIds}
                 onToggleHighlight={toggleHighlight}
                 onToggleHidden={toggleHidden}
-                onViewOutlook={openOutlook}
+                onViewOutlook={openRowOutlook}
                 onHover={setActiveCryptoId}
                 containerClassName="panel max-h-[70vh] overflow-y-auto rounded-xl border border-border/50 shadow-2xl"
               />
@@ -704,7 +723,7 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
                       hidden={hiddenIds.has(crypto.id)}
                       onToggleHighlight={toggleHighlight}
                       onToggleHidden={toggleHidden}
-                onViewOutlook={openOutlook}
+                onViewOutlook={openRowOutlook}
                     />
                   </li>
                 ))}

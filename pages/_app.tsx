@@ -3,8 +3,12 @@ import '../styles/globals.css'
 import { Instrument_Serif, Inter, JetBrains_Mono } from 'next/font/google'
 
 import type { AppProps } from 'next/app'
-import React from 'react'
+import Router from 'next/router'
+import Script from 'next/script'
+import React, { useEffect } from 'react'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { initAnalytics, outboundDomain, track, trackPageView } from '@/modules/analytics'
+import { GA_MEASUREMENT_ID } from '@/modules/site'
 
 /*
  * Three roles, deliberately contrasted:
@@ -72,11 +76,49 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+/*
+ * Page views count pages, not view states. Stars, sorts, filters and the
+ * method/window selects all rewrite the query with a shallow route change, and
+ * those choices are recorded as their own events, so only a path change sends
+ * a page_view. Outbound links are caught with one delegated listener.
+ */
+function useAnalytics() {
+  useEffect(() => {
+    if (!GA_MEASUREMENT_ID) return
+    initAnalytics()
+    let path = window.location.pathname
+    const onRoute = () => {
+      if (window.location.pathname === path) return
+      path = window.location.pathname
+      trackPageView()
+    }
+    const onClick = (e: MouseEvent) => {
+      const link = e.target instanceof Element ? e.target.closest('a[href]') : null
+      const domain = link && outboundDomain(link.getAttribute('href')!, window.location.origin)
+      if (domain) track('outbound_click', { domain })
+    }
+    Router.events.on('routeChangeComplete', onRoute)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      Router.events.off('routeChangeComplete', onRoute)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [])
+}
+
 export default function MyApp({ Component, pageProps }: AppProps) {
+  useAnalytics()
   return (
     <div
       className={`${display.variable} ${body.variable} ${mono.variable} min-h-full font-sans`}
     >
+      {GA_MEASUREMENT_ID && (
+        // Client-only (afterInteractive), so crawlers get the same server HTML.
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
+          strategy="afterInteractive"
+        />
+      )}
       <TooltipProvider delayDuration={200}>
         <ErrorBoundary>
           <Component {...pageProps} />
