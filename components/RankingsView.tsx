@@ -25,10 +25,11 @@ import { useRouter } from 'next/router'
 import type { ExchangeMap } from '@/modules/exchangeMap'
 import { ExchangeFilter } from '@/components/ExchangeFilter'
 import Head from 'next/head'
-import Link from 'next/link'
 import { RankingsChart } from '@/components/RankingsChart'
 import { RankingsTable } from '@/components/RankingsTable'
 import { RankingsSummary } from '@/components/PageSummary'
+import { MethodologyLink } from '@/components/MethodologyLink'
+import { SiteHeader } from '@/components/SiteHeader'
 import type { RankingSummary } from '@/modules/rankingSummary'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -455,47 +456,7 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
         <link rel="canonical" href={canonicalUrl(mode === 'hourly' ? '/hourly' : '/')} />
       </Head>
 
-      {/* Sticky, compact: on a phone this is the only chrome between the user
-          and the data, and it must never eat vertical space. */}
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2">
-            <span aria-hidden className="text-lg leading-none">
-              🔥
-            </span>
-            <span className="font-display truncate text-xl leading-none tracking-tight sm:text-2xl">
-              Top Cryptos
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Ranking window"
-            className="flex shrink-0 items-center rounded-full border border-border/70 bg-secondary/50 p-0.5 text-xs"
-          >
-            {(
-              [
-                { href: '/', label: 'Daily', active: mode === 'daily' },
-                { href: '/hourly', label: 'Hourly', active: mode === 'hourly' },
-                { href: '/breakouts', label: 'Breakouts', active: false },
-              ] as const
-            ).map((tab) => (
-              <Link
-                key={tab.href}
-                href={{ pathname: tab.href, query: router.query }}
-                aria-current={tab.active ? 'page' : undefined}
-                className={cn(
-                  'inline-flex min-h-11 items-center rounded-full px-2 font-medium transition-colors sm:min-h-8 sm:px-3',
-                  tab.active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader current={mode === 'hourly' ? '/hourly' : '/'} query={router.query} />
 
       <main className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-6">
         {/* Thesis line: says what the page is for, and carries the two controls
@@ -741,8 +702,8 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
         <RankingsSummary mode={mode} summary={summary} />
       </main>
 
-      {/* Sponsored card, below the fold. */}
       <footer className="mx-auto max-w-[1600px] px-4 pb-10 sm:px-6">
+        <p className="mb-4 text-muted-foreground"><MethodologyLink source="footer" /></p>
         <a
           href="https://meownero.com"
           target="_blank"
