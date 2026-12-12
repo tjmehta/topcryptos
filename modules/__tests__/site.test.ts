@@ -1,21 +1,23 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 
-import { SITE_ORIGIN, canonicalUrl } from '../site'
+import { METHODOLOGY_PATH, SITE_ORIGIN, canonicalUrl } from '../site'
 
 const publicDir = join(__dirname, '..', '..', 'public')
+const publicPaths = ['/', '/hourly', '/breakouts', METHODOLOGY_PATH]
 
 describe('site crawl controls', () => {
   it('canonical URLs collapse query variants onto the bare route', () => {
     expect(canonicalUrl('/')).toBe('https://topcryptos.io/')
     expect(canonicalUrl('/hourly')).toBe('https://topcryptos.io/hourly')
     expect(canonicalUrl('/breakouts')).toBe('https://topcryptos.io/breakouts')
+    expect(canonicalUrl(METHODOLOGY_PATH)).toBe('https://topcryptos.io/methodology')
   })
 
   it('sitemap.xml lists exactly the public pages, as their canonical URLs', () => {
     const xml = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-    expect(locs).toEqual(['/', '/hourly', '/breakouts'].map(canonicalUrl))
+    expect(locs).toEqual(publicPaths.map(canonicalUrl))
     expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
     expect(xml).not.toMatch(/\/api\//)
     expect(locs.some((loc) => loc.includes('?'))).toBe(false)
@@ -32,7 +34,7 @@ describe('site crawl controls', () => {
     const llms = readFileSync(join(publicDir, 'llms.txt'), 'utf8')
     expect(llms).toMatch(/^# Top Cryptos$/m)
     const links = [...llms.matchAll(/\]\((https:[^)]+)\)/g)].map((m) => m[1])
-    expect(links).toEqual(['/', '/hourly', '/breakouts'].map(canonicalUrl))
+    expect(links).toEqual(publicPaths.map(canonicalUrl))
     expect(llms).not.toMatch(/\/api\//)
   })
 })

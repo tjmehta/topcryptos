@@ -9,6 +9,7 @@ import {
 } from '@/modules/rankingSummary'
 
 import Head from 'next/head'
+import { MethodologyLink } from '@/components/MethodologyLink'
 
 /*
  * Plain-text description of what each page ranks, how, and the current top
@@ -167,6 +168,7 @@ export function RankingsSummary({ mode, summary }: { mode: 'daily' | 'hourly'; s
           three snapshots, under half the window, or long gaps) are marked as
           having insufficient history instead of being ranked.
         </p>
+        <p><MethodologyLink source="summary" /></p>
       </div>
 
       {summary && summary.entries.length > 0 && (
@@ -260,6 +262,7 @@ export function BreakoutsSummary({ summary }: { summary: BreakoutSummary | null 
           references from an earlier Binance study and have not been backtested
           on these exchanges.
         </p>
+        <p><MethodologyLink source="summary" /></p>
       </div>
 
       {summary && (

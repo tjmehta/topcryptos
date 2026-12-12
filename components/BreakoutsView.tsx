@@ -1,5 +1,4 @@
 import Head from 'next/head'
-import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -8,6 +7,8 @@ import type { OhlcScreen } from '@/modules/ohlcScreen'
 import { canonicalUrl } from '@/modules/site'
 import { track } from '@/modules/analytics'
 import { BreakoutsSummary } from '@/components/PageSummary'
+import { MethodologyLink } from '@/components/MethodologyLink'
+import { SiteHeader } from '@/components/SiteHeader'
 import type { BreakoutSummary } from '@/modules/rankingSummary'
 
 const VIEWS = [3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 90]
@@ -66,16 +67,7 @@ export function BreakoutsView({ summary = null }: { summary?: BreakoutSummary | 
 
   return <div className="min-h-full">
     <Head><title>Top Cryptos — Breakouts &amp; sell outlooks</title><meta name="description" content="Daily OHLC rankings, dated entry references and 30-day target outlooks." /><link rel="canonical" href={canonicalUrl('/breakouts')} /></Head>
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-2"><span aria-hidden className="text-lg leading-none">🔥</span><span className="truncate font-display text-xl leading-none tracking-tight sm:text-2xl">Top Cryptos</span></Link>
-        <nav aria-label="Ranking window" className="flex shrink-0 items-center rounded-full border border-border/70 bg-secondary/50 p-0.5 text-xs">
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full px-2 font-medium text-muted-foreground transition-colors hover:text-foreground sm:min-h-8 sm:px-3">Daily</Link>
-          <Link href="/hourly" className="inline-flex min-h-11 items-center rounded-full px-2 font-medium text-muted-foreground transition-colors hover:text-foreground sm:min-h-8 sm:px-3">Hourly</Link>
-          <Link href="/breakouts" aria-current="page" className="inline-flex min-h-11 items-center rounded-full bg-primary px-2 font-medium text-primary-foreground sm:min-h-8 sm:px-3">Breakouts</Link>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader current="/breakouts" />
     <main className="mx-auto max-w-[1400px] px-4 pt-6 pb-16 sm:px-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div><p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">{EXCHANGES[exchange]} Spot · USD</p><h1 className="font-display text-3xl">Breakouts &amp; sell outlooks</h1></div>
@@ -146,5 +138,8 @@ export function BreakoutsView({ summary = null }: { summary?: BreakoutSummary | 
       </>}
       <BreakoutsSummary summary={summary} />
     </main>
+    <footer className="mx-auto max-w-[1400px] px-4 pb-10 text-muted-foreground sm:px-6">
+      <MethodologyLink source="footer" />
+    </footer>
   </div>
 }

@@ -2,6 +2,7 @@
 // and the <loc> entries in public/sitemap.xml must agree byte for byte, so both
 // derive from this one value (guarded by modules/__tests__/site.test.ts).
 export const SITE_ORIGIN = 'https://topcryptos.io'
+export const METHODOLOGY_PATH = '/methodology'
 
 // Query parameters (days, algo, exchange, ...) are view state, not separate
 // pages, so every variant points search engines at the bare route.
