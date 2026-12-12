@@ -465,9 +465,11 @@ export default function Methodology() {
                 page lists up to 10 pairs.
               </p>
               <p>
-                The target and stop levels shown are references from an earlier
-                study on Binance data. They have not been tested on Coinbase or
-                Kraken, and the page shows no probabilities for them.
+                Breakouts shows the entry day’s opening price when available
+                and a reference exit date 30 days after entry. Its target and
+                stop formulas come from an earlier study on Binance data. The
+                exit policy and target probabilities have yet to be validated
+                on Coinbase or Kraken.
               </p>
               <p>
                 Exchange data shows what trades on that exchange’s public
@@ -518,8 +520,14 @@ export default function Methodology() {
             <Section id="limits">
               <ul className="list-disc space-y-2 pl-6">
                 <li>
-                  Top Cryptos makes no predictions and gives no probabilities,
-                  recommended hold periods or buy or sell signals.
+                  The Daily and Hourly scores and Coin Outlook give no
+                  predictions, probabilities, recommended holding periods or
+                  buy or sell signals.
+                </li>
+                <li>
+                  Breakouts lists breakout signals with entry, target, stop and
+                  30-day exit references for research only. The exit policy
+                  has yet to be validated on Coinbase or Kraken.
                 </li>
                 <li>
                   Coin Outlook, opened from a coin row, shows Past outcomes:

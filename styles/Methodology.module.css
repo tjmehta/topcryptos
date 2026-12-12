@@ -41,6 +41,7 @@
 .comparison tbody th {
   position: sticky;
   inset-inline-start: 0;
+  overflow-wrap: normal;
 }
 
 @container (width < 600px) {

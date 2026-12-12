@@ -112,6 +112,9 @@ export function rankingsJsonLd(mode: 'daily' | 'hourly', summary: RankingSummary
   const path = mode === 'daily' ? '/' : '/hourly'
   const unit = mode === 'daily' ? 'days' : 'hours'
   const window = summary?.window ?? (mode === 'daily' ? 10 : 6)
+  const snapshots = mode === 'daily'
+    ? 'one saved CoinMarketCap snapshot per earlier UTC day plus the latest listing'
+    : 'hourly CoinMarketCap snapshots'
   const listName = `Top cryptocurrencies by ${mode} momentum (${window} ${unit})`
   const listDescription = summary
     ? `Highest Classic scores over ${window} ${unit} as of ${summary.asOfLabel}, among ${UNIVERSE}.`
@@ -121,7 +124,7 @@ export function rankingsJsonLd(mode: 'daily' | 'hourly', summary: RankingSummary
     datasetJsonLd({
       path,
       name: `Top Cryptos ${mode} cryptocurrency rankings`,
-      description: `${mode === 'daily' ? 'Daily' : 'Hourly'} rankings of ${UNIVERSE}, scored by the Classic method (price momentum, price acceleration and market-cap rank acceleration) over a ${window}-${mode === 'daily' ? 'day' : 'hour'} default window from hourly CoinMarketCap snapshots.`,
+      description: `${mode === 'daily' ? 'Daily' : 'Hourly'} rankings of ${UNIVERSE}, scored by the Classic method (price momentum, price acceleration and market-cap rank acceleration) over a ${window}-${mode === 'daily' ? 'day' : 'hour'} default window using ${snapshots}.`,
       dateModified: summary?.asOf ?? null,
     }),
   ]
