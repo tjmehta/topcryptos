@@ -134,7 +134,7 @@ const comparison: {
     cells: [
       'Classic score: percentile ranks of price momentum, price acceleration and market-cap rank acceleration. Four other methods.',
       '3 to 90 UTC days, or 3 to 24 UTC hours',
-      '500 largest by market cap, over $10 million. Coins with too little history sit out.',
+      'Top 500 by market cap per snapshot, limited to coins worth over $10 million. Coins with too little history can appear without a score.',
       'Trace a coin’s climb over time with the rank chart. No alerts. Scores use no volume filter.',
     ],
   },
