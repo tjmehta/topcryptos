@@ -127,8 +127,7 @@ const comparisonColumns = [
 ] as const
 const comparison: {
   name: string
-  url?: string
-  cells: [ReactNode, ReactNode, ReactNode, ReactNode]
+  cells: [string, string, string, string]
 }[] = [
   {
     name: 'Top Cryptos',
@@ -136,50 +135,16 @@ const comparison: {
       'Classic score: percentile ranks of price momentum, price acceleration and market-cap rank acceleration. Four other methods.',
       '3 to 90 UTC days, or 3 to 24 UTC hours',
       '500 largest by market cap, over $10 million. Coins with too little history sit out.',
-      'Limits: the shortest window is 3 hours, with hourly observations, no alerts and no volume filter in the score.',
+      'Trace a coin’s climb over time with the rank chart. No alerts. Scores use no volume filter.',
     ],
   },
   {
-    name: 'CoinGecko Top Gainers',
-    url: 'https://www.coingecko.com/en/crypto-gainers-losers',
+    name: 'Others',
     cells: [
       'Price change over the chosen period',
-      '1 hour, 24 hours (default), 7, 14, 30 or 60 days, 1 year',
-      <>
-        Top 1,000 by default; top 100, top 300 or all coins. Only coins with at
-        least{' '}
-        <a href="https://docs.coingecko.com/reference/coins-top-gainers-losers">
-          $50,000 of 24-hour volume
-        </a>
-        .
-      </>,
-      <>
-        Stronger at: wider coverage, a 1-hour view and a 1-year view, and{' '}
-        <a href="https://www.coingecko.com/en/methodology">
-          prices aggregated across many exchanges
-        </a>
-        .
-      </>,
-    ],
-  },
-  {
-    name: 'CoinMarketCap Gainers & Losers',
-    url: 'https://coinmarketcap.com/gainers-losers/',
-    cells: [
-      'Price change over the chosen timeframe',
-      '24 hours by default',
-      'Top 100 by default. Only coins with more than $50,000 of 24-hour volume.',
-      'Stronger at: gainers and losers side by side, 24-hour volume on every row, and Trending and Recently Added lists one tap away.',
-    ],
-  },
-  {
-    name: 'TradingView Crypto Gainers',
-    url: 'https://www.tradingview.com/markets/cryptocurrencies/prices-gainers/',
-    cells: [
-      '24-hour price change',
-      '24 hours on the gainers list',
-      '“Top market cap coins”, in the page’s own words',
-      'Stronger at: volume, volume-to-market-cap and a technical rating on every row, and a full screener for building your own filters.',
+      'Typically 24 hours. Some offer other periods.',
+      'Coverage varies. Some lists have a minimum trading volume.',
+      'Scan the biggest price moves at a glance.',
     ],
   },
 ]
@@ -194,7 +159,7 @@ function ComparisonTable() {
     >
       <table role="table">
         <caption id="comparison-caption">
-          Top Cryptos and three popular gainers lists
+          Top Cryptos and other gainers lists
         </caption>
         <thead role="rowgroup">
           <tr role="row">
@@ -209,10 +174,10 @@ function ComparisonTable() {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {comparison.map(({ name, url, cells }) => (
+          {comparison.map(({ name, cells }) => (
             <tr key={name} role="row">
               <th scope="row" role="rowheader">
-                {url ? <a href={url}>{name}</a> : name}
+                {name}
               </th>
               {comparisonColumns.map((column, index) => (
                 <td key={column} role="cell" data-label={column}>
@@ -480,19 +445,10 @@ export default function Methodology() {
 
             <Section id="compare">
               <p>
-                A gainers list sorts coins by their price change over one
-                period, usually the last 24 hours. It gives a quick view of what
-                just moved. Top Cryptos measures price and rank movement across
-                a window you choose. The comparison below was checked against
-                each site’s own pages on{' '}
-                <time dateTime={reviewed}>12 December 2026</time>.
+                Put today’s spike in context. Choose an hourly or daily window
+                to see how a coin’s price and market-cap rank changed over time.
               </p>
               <ComparisonTable />
-              <p>
-                Use a gainers list to see what moved today. Use Top Cryptos to
-                compare moves over days or weeks and see which coins are
-                climbing the market-cap ranking.
-              </p>
             </Section>
 
             <Section id="research">
