@@ -7,10 +7,13 @@ import type { OhlcScreen } from '@/modules/ohlcScreen'
 import { canonicalUrl } from '@/modules/site'
 import { track } from '@/modules/analytics'
 import { BreakoutsSummary } from '@/components/PageSummary'
+import { LinkPreview } from '@/components/LinkPreview'
 import { MethodologyLink } from '@/components/MethodologyLink'
 import { SiteHeader } from '@/components/SiteHeader'
 import type { BreakoutSummary } from '@/modules/rankingSummary'
 
+const TITLE = 'Top Cryptos — Breakouts & sell outlooks'
+const DESCRIPTION = 'Daily OHLC rankings, dated entry references and 30-day target outlooks.'
 const VIEWS = [3, 4, 5, 6, 7, 10, 14, 21, 30, 45, 60, 90]
 const EXCHANGES = { coinbase: 'Coinbase', kraken: 'Kraken' } as const
 const METHODS = ['Breakout', 'VolumeBreakout', 'Momentum']
@@ -66,7 +69,8 @@ export function BreakoutsView({ summary = null }: { summary?: BreakoutSummary | 
   }
 
   return <div className="min-h-full">
-    <Head><title>Top Cryptos — Breakouts &amp; sell outlooks</title><meta name="description" content="Daily OHLC rankings, dated entry references and 30-day target outlooks." /><link rel="canonical" href={canonicalUrl('/breakouts')} /></Head>
+    <Head><title>{TITLE}</title><meta name="description" content={DESCRIPTION} /><link rel="canonical" href={canonicalUrl('/breakouts')} /></Head>
+    <LinkPreview title={TITLE} description={DESCRIPTION} />
     <SiteHeader current="/breakouts" />
     <main className="mx-auto max-w-[1400px] px-4 pt-6 pb-16 sm:px-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

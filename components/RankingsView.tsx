@@ -28,6 +28,7 @@ import Head from 'next/head'
 import { RankingsChart } from '@/components/RankingsChart'
 import { RankingsTable } from '@/components/RankingsTable'
 import { RankingsSummary } from '@/components/PageSummary'
+import { LinkPreview } from '@/components/LinkPreview'
 import { MethodologyLink } from '@/components/MethodologyLink'
 import { SiteHeader } from '@/components/SiteHeader'
 import type { RankingSummary } from '@/modules/rankingSummary'
@@ -447,14 +448,11 @@ export function RankingsView({ mode, summary = null }: { mode: RankingsMode; sum
       <Head>
         <title>{`Top Cryptos — ${title}`}</title>
         <meta name="description" content={description} />
-        <meta property="og:title" content={`Top Cryptos — ${title}`} />
-        <meta property="og:description" content={description} />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="canonical" href={canonicalUrl(mode === 'hourly' ? '/hourly' : '/')} />
       </Head>
+      <LinkPreview title={`Top Cryptos — ${title}`} description={description} />
 
       <SiteHeader current={mode === 'hourly' ? '/hourly' : '/'} query={router.query} />
 
