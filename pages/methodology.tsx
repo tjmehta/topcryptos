@@ -144,7 +144,7 @@ const comparison: {
     cells: [
       'Price change over the chosen period',
       'Typically 24 hours. Some offer other periods.',
-      'Coverage varies. Some lists have a minimum trading volume.',
+      'Coverage varies.',
       'A single percentage change leaves out whether the move sped up or slowed down.',
     ],
   },
