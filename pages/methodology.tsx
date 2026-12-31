@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { LinkPreview } from '@/components/LinkPreview'
 import { SiteHeader } from '@/components/SiteHeader'
 import {
   faqJsonLd,
@@ -225,6 +226,7 @@ export default function Methodology() {
           dangerouslySetInnerHTML={{ __html: jsonLd }}
         />
       </Head>
+      <LinkPreview title={title} description={description} />
       <SiteHeader />
       <main className="mx-auto max-w-[1120px] px-5 pt-8 pb-14 sm:px-6 lg:pt-9">
         <article
