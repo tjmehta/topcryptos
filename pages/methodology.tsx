@@ -144,7 +144,7 @@ const comparison: {
       'Price change over the chosen period',
       'Typically 24 hours. Some offer other periods.',
       'Coverage varies. Some lists have a minimum trading volume.',
-      'Scan the biggest price moves at a glance. The percentage alone leaves out whether the move sped up or slowed down.',
+      'A single percentage change leaves out whether the move sped up or slowed down.',
     ],
   },
 ]
