@@ -144,7 +144,7 @@ const comparison: {
       'Price change over the chosen period',
       'Typically 24 hours. Some offer other periods.',
       'Coverage varies. Some lists have a minimum trading volume.',
-      'Scan the biggest price moves at a glance.',
+      'Scan the biggest price moves at a glance. The percentage alone leaves out whether the move sped up or slowed down.',
     ],
   },
 ]
@@ -159,7 +159,7 @@ function ComparisonTable() {
     >
       <table role="table">
         <caption id="comparison-caption">
-          Top Cryptos and other gainers lists
+          Top Cryptos compared with gainers lists
         </caption>
         <thead role="rowgroup">
           <tr role="row">
