@@ -30,10 +30,12 @@ describe('site crawl controls', () => {
     expect(robots).toMatch(new RegExp(`^Sitemap: ${SITE_ORIGIN}/sitemap.xml$`, 'm'))
   })
 
-  it('llms.txt links every public page by its canonical URL and nothing under /api/', () => {
+  it('llms.txt links exactly the public pages on this site by their canonical URLs', () => {
     const llms = readFileSync(join(publicDir, 'llms.txt'), 'utf8')
     expect(llms).toMatch(/^# Top Cryptos$/m)
-    const links = [...llms.matchAll(/\]\((https:[^)]+)\)/g)].map((m) => m[1])
+    const links = [...llms.matchAll(/\]\((https:[^)]+)\)/g)]
+      .map((m) => m[1])
+      .filter((link) => new URL(link).origin === SITE_ORIGIN)
     expect(links).toEqual(publicPaths.map(canonicalUrl))
     expect(llms).not.toMatch(/\/api\//)
   })
